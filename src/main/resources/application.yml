@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: yuno-payment-orchestrator
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payments_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update        # use 'validate' in production with Flyway/Liquibase
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+server:
+  port: 8080
+  error:
+    include-message: never    # never expose internal errors to clients (OWASP)
+    include-stacktrace: never
+
+# Payment orchestration settings
+payment:
+  retry:
+    max-attempts: 3           # total attempts (1 original + 2 retries)
+    delay-ms: 500             # base delay between retries (exponential backoff applied)
+
+# Actuator for health checks and metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.yuno.payments: INFO
+    org.springframework.web: WARN
