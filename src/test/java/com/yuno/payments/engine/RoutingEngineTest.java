@@ -70,7 +70,7 @@ class RoutingEngineTest {
         RoutingEngine emptyEngine = new RoutingEngine(List.of());
         assertThatThrownBy(() -> emptyEngine.route(PaymentMethod.CARD))
                 .isInstanceOf(RoutingException.class)
-                .hasMessageContaining("CARD");
+                .hasMessageContaining("PROVIDER_A");
     }
 
     @Test
